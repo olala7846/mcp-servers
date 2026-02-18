@@ -41,20 +41,34 @@ class JulesClient:
             except Exception as e:
                 raise RuntimeError(f"Request failed: {str(e)}") from e
 
-    async def create_session(self, task: str) -> Dict[str, Any]:
+    async def create_session(
+        self, 
+        task: str, 
+        source: Optional[str] = None, 
+        branch: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Creates a new coding session with Jules."""
-        # Note: The endpoint and payload structure are based on standard Google API patterns.
-        # Verify if /v1alpha/sessions is correct or if project/location prefix is needed.
-        # If the API follows resource-oriented design, it might be:
-        # POST /v1alpha/projects/{project}/locations/{location}/sessions
-        # But without project ID, checking if global endpoint exists or defaults.
-        # For now, using a placeholder project structure which user might need to configure
-        # if the global endpoint isn't available.
+        payload = {"prompt": task}
         
-        # However, for simplicity and lacking project ID, trying the most direct path.
-        # If this fails, we need to update to accept PROJECT_ID.
-        
-        return await self._post("/v1alpha/sessions", {"prompt": task})
+        if source:
+            source_context = {"source": source}
+            if branch:
+                source_context["githubRepoContext"] = {"startingBranch": branch}
+            payload["sourceContext"] = source_context
+            
+        return await self._post("/v1alpha/sessions", payload)
+
+    async def list_sources(self) -> List[Dict[str, Any]]:
+        """Lists available code sources."""
+        resp = await self._get("/v1alpha/sources")
+        return resp.get("sources", [])
+
+    async def list_sessions(self) -> List[Dict[str, Any]]:
+        """Lists existing sessions."""
+        # Note: Pagination might be needed for a robust implementation, 
+        # but starting simple as per instructions.
+        resp = await self._get("/v1alpha/sessions")
+        return resp.get("sessions", [])
 
     async def get_session(self, session_id: str) -> Dict[str, Any]:
         """Retrieves session details."""

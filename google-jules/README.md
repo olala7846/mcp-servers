@@ -35,17 +35,36 @@ You can run the server using `fastmcp`:
 fastmcp dev server.py
 ```
 
-Or run it directly with Python:
+### User Journey
 
-```bash
-python server.py
-```
+1.  **List Sources**: Identify available code repositories that Jules can access.
+    ```
+    list_sources()
+    ```
+2.  **Delegate Task**: Start a new coding session. You can specify a source and branch if needed.
+    ```
+    delegate_task(task="Fix the login bug", source="sources/github-myorg-myrepo", branch="main")
+    ```
+3.  **Check Status**: Monitor the progress of a session.
+    ```
+    get_session_status(session_id="projects/.../sessions/...")
+    ```
+4.  **Reply/Interact**: Provide feedback or answer questions from Jules.
+    ```
+    reply_to_session(session_id="projects/.../sessions/...", message="Use JWT for authentication")
+    ```
+5.  **List Sessions**: View all active or past sessions.
+    ```
+    list_sessions()
+    ```
 
 ### Tools
 
-- **delegate_task(task: str)**: Delegates a coding task to Jules. Returns a session ID.
+- **list_sources()**: Lists available code sources.
+- **delegate_task(task: str, source: str = None, branch: str = None)**: Delegates a coding task to Jules. Returns a session ID.
 - **get_session_status(session_id: str)**: Gets the status and recent activities of a Jules session.
 - **reply_to_session(session_id: str, message: str)**: Replies to a Jules session with a user message.
+- **list_sessions()**: Lists existing Jules sessions.
 
 ## API Notes
 

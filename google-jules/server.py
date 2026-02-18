@@ -6,11 +6,54 @@ import os
 mcp = FastMCP("google-jules")
 
 @mcp.tool()
-async def delegate_task(task: str) -> str:
-    """delegate a simple task to Jules, return a session ID"""
+async def list_sources() -> str:
+    """list available code sources that Jules can access"""
     try:
         client = JulesClient()
-        session = await client.create_session(task)
+        sources = await client.list_sources()
+        if not sources:
+            return "No sources found."
+        
+        lines = []
+        for s in sources:
+            name = s.get("name", "Unknown")
+            display_name = s.get("displayName", "")
+            lines.append(f"- {name} ({display_name})")
+        return "\n".join(lines)
+    except Exception as e:
+        return f"Error listing sources: {str(e)}"
+
+@mcp.tool()
+async def list_sessions() -> str:
+    """list existing Jules sessions"""
+    try:
+        client = JulesClient()
+        sessions = await client.list_sessions()
+        if not sessions:
+            return "No sessions found."
+        
+        lines = []
+        for s in sessions:
+            name = s.get("name", "Unknown")
+            state = s.get("state", "UNKNOWN")
+            create_time = s.get("createTime", "")
+            lines.append(f"- {name} [{state}] (Created: {create_time})")
+        return "\n".join(lines)
+    except Exception as e:
+        return f"Error listing sessions: {str(e)}"
+
+@mcp.tool()
+async def delegate_task(task: str, source: str = None, branch: str = None) -> str:
+    """delegate a task to Jules.
+    
+    Args:
+        task: The task description/prompt for Jules.
+        source: The resource name of the source (e.g. from list_sources).
+        branch: The starting branch name (e.g. 'main'). Required if source is a github repo.
+    """
+    try:
+        client = JulesClient()
+        session = await client.create_session(task, source=source, branch=branch)
         # Google APIs usually return 'name' as the unique identifier/resource path
         session_name = session.get("name")
         return f"Task delegated successfully. Session ID: {session_name}\nResponse: {session}"

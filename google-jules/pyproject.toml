@@ -1,0 +1,9 @@
+[project]
+name = "google-jules"
+version = "0.1.0"
+description = "MCP server for Google Jules API"
+dependencies = [
+    "fastmcp",
+    "httpx",
+    "pydantic"
+]
